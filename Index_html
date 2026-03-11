@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康管家 - BMI 與營養指南</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f0fdf4;
+        }
+
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .tab-active {
+            border-bottom: 3px solid #059669;
+            color: #059669;
+            font-weight: 700;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- 導航列 -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-heartbeat text-emerald-600 text-2xl"></i>
+                    <span class="text-xl font-bold text-gray-800">健康生活助手</span>
+                </div>
+                <div class="flex space-x-4">
+                    <button onclick="switchTab('calculator')" id="tab-calc" class="px-3 py-2 text-sm font-medium transition-all tab-active">BMI 計算</button>
+                    <button onclick="switchTab('food')" id="tab-food" class="px-3 py-2 text-sm font-medium text-gray-500 hover:text-emerald-600 transition-all">健康食物</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto p-4 mt-6">
+        
+        <!-- BMI 計算器頁面 -->
+        <section id="page-calculator" class="fade-in">
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- 輸入區 -->
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-calculator mr-2 text-emerald-500"></i> BMI 計算器
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">身高 (cm)</label>
+                            <input type="number" id="height" placeholder="例如: 175" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">體重 (kg)</label>
+                            <input type="number" id="weight" placeholder="例如: 70" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all">
+                        </div>
+                        <button onclick="calculateBMI()" class="w-full gradient-bg text-white font-bold py-3 rounded-lg hover:opacity-90 transition-all transform active:scale-95 shadow-lg">
+                            立即計算
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 結果展示區 -->
+                <div id="result-box" class="bg-white rounded-2xl p-6 card-shadow flex flex-col items-center justify-center text-center min-h-[300px]">
+                    <div id="result-placeholder">
+                        <i class="fas fa-chart-line text-6xl text-gray-200 mb-4"></i>
+                        <p class="text-gray-400">請輸入數據來獲取您的 BMI 指數</p>
+                    </div>
+                    
+                    <div id="result-display" class="hidden w-full">
+                        <span class="text-gray-500 text-sm uppercase tracking-widest">您的 BMI 為</span>
+                        <div id="bmi-score" class="text-6xl font-black text-emerald-600 my-2">22.5</div>
+                        <div id="bmi-status" class="inline-block px-4 py-1 rounded-full text-white font-bold mb-4">正常範圍</div>
+                        <div id="bmi-advice" class="text-gray-600 bg-gray-50 p-4 rounded-xl text-sm leading-relaxed text-left">
+                            保持良好的運動習慣與均衡飲食是維持健康的關鍵。
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 健康參考資訊 -->
+            <div class="mt-8 bg-emerald-50 border border-emerald-100 rounded-xl p-6">
+                <h3 class="font-bold text-emerald-800 mb-2">BMI 標準說明 (衛福部)</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs md:text-sm">
+                    <div class="bg-white p-2 rounded border border-emerald-200"><span class="block font-bold">過輕</span> < 18.5</div>
+                    <div class="bg-white p-2 rounded border border-emerald-200"><span class="block font-bold text-emerald-600">正常</span> 18.5 - 24</div>
+                    <div class="bg-white p-2 rounded border border-emerald-200"><span class="block font-bold text-orange-500">過重</span> 24 - 27</div>
+                    <div class="bg-white p-2 rounded border border-emerald-200"><span class="block font-bold text-red-500">肥胖</span> > 27</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 健康食物頁面 -->
+        <section id="page-food" class="hidden fade-in">
+            <div class="mb-8 text-center">
+                <h2 class="text-3xl font-bold text-gray-800">優質健康食物庫</h2>
+                <p class="text-gray-500 mt-2">根據您的健康目標，選擇正確的營養來源</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- 分類 1: 蛋白質 -->
+                <div class="bg-white rounded-2xl overflow-hidden card-shadow group">
+                    <div class="h-40 bg-emerald-100 flex items-center justify-center overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&q=80&w=400" alt="優質蛋白質" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500" onerror="this.src='https://via.placeholder.com/400x200?text=Protein'">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-lg text-emerald-700 flex items-center">
+                            <i class="fas fa-egg mr-2"></i> 優質蛋白質
+                        </h3>
+                        <ul class="mt-3 space-y-2 text-gray-600 text-sm">
+                            <li class="flex items-start"><i class="fas fa-check text-emerald-500 mt-1 mr-2 text-xs"></i> 雞胸肉、深海魚類</li>
+                            <li class="flex items-start"><i class="fas fa-check text-emerald-500 mt-1 mr-2 text-xs"></i> 雞蛋、豆腐、毛豆</li>
+                            <li class="flex items-start"><i class="fas fa-check text-emerald-500 mt-1 mr-2 text-xs"></i> 希臘優格、低脂牛奶</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 分類 2: 纖維與澱粉 -->
+                <div class="bg-white rounded-2xl overflow-hidden card-shadow group">
+                    <div class="h-40 bg-orange-100 flex items-center justify-center overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&q=80&w=400" alt="全穀類" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500" onerror="this.src='https://via.placeholder.com/400x200?text=Veggies'">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-lg text-orange-700 flex items-center">
+                            <i class="fas fa-seedling mr-2"></i> 全穀與高纖
+                        </h3>
+                        <ul class="mt-3 space-y-2 text-gray-600 text-sm">
+                            <li class="flex items-start"><i class="fas fa-check text-orange-500 mt-1 mr-2 text-xs"></i> 糙米、紫米、燕麥</li>
+                            <li class="flex items-start"><i class="fas fa-check text-orange-500 mt-1 mr-2 text-xs"></i> 地瓜、南瓜、玉米</li>
+                            <li class="flex items-start"><i class="fas fa-check text-orange-500 mt-1 mr-2 text-xs"></i> 綠色葉菜、西蘭花</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 分類 3: 健康脂肪 -->
+                <div class="bg-white rounded-2xl overflow-hidden card-shadow group">
+                    <div class="h-40 bg-blue-100 flex items-center justify-center overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&q=80&w=400" alt="健康脂肪" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500" onerror="this.src='https://via.placeholder.com/400x200?text=Fats'">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-lg text-blue-700 flex items-center">
+                            <i class="fas fa-oil-can mr-2"></i> 健康脂肪
+                        </h3>
+                        <ul class="mt-3 space-y-2 text-gray-600 text-sm">
+                            <li class="flex items-start"><i class="fas fa-check text-blue-500 mt-1 mr-2 text-xs"></i> 酪梨、橄欖油</li>
+                            <li class="flex items-start"><i class="fas fa-check text-blue-500 mt-1 mr-2 text-xs"></i> 核桃、腰果、杏仁</li>
+                            <li class="flex items-start"><i class="fas fa-check text-blue-500 mt-1 mr-2 text-xs"></i> 奇亞籽、亞麻仁油</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 bg-white p-6 rounded-2xl card-shadow">
+                <h3 class="font-bold text-gray-800 text-xl mb-4">健康盤子黃金比例</h3>
+                <div class="flex flex-col md:flex-row items-center gap-6">
+                    <div class="w-48 h-48 rounded-full border-8 border-emerald-500 flex items-center justify-center text-center p-4 relative">
+                        <div class="absolute inset-0 border-t-8 border-orange-400 rounded-full" style="clip-path: polygon(50% 50%, 100% 0, 100% 100%, 0 100%, 0 0);"></div>
+                        <span class="text-sm font-bold text-gray-700">1/2 蔬菜<br>1/4 蛋白質<br>1/4 全穀類</span>
+                    </div>
+                    <div class="flex-1 text-gray-600">
+                        <p class="mb-2"><strong>211 飲食法：</strong>這是最簡單的餐盤控制法。</p>
+                        <p class="text-sm">每餐應攝取兩份蔬菜、一份蛋白質、一份全穀類。這種比例能有效控制血糖，增加飽足感，非常適合需要體重管理的人士。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mt-12 py-8 text-center text-gray-400 text-sm border-t border-gray-100">
+        <p>© 2024 健康生活助手 | 資料僅供參考，如有健康疑慮請諮詢專業醫師</p>
+    </footer>
+
+    <script>
+        function switchTab(tab) {
+            const pageCalc = document.getElementById('page-calculator');
+            const pageFood = document.getElementById('page-food');
+            const tabBtnCalc = document.getElementById('tab-calc');
+            const tabBtnFood = document.getElementById('tab-food');
+
+            if (tab === 'calculator') {
+                pageCalc.classList.remove('hidden');
+                pageFood.classList.add('hidden');
+                tabBtnCalc.classList.add('tab-active');
+                tabBtnCalc.classList.remove('text-gray-500');
+                tabBtnFood.classList.remove('tab-active');
+                tabBtnFood.classList.add('text-gray-500');
+            } else {
+                pageCalc.classList.add('hidden');
+                pageFood.classList.remove('hidden');
+                tabBtnFood.classList.add('tab-active');
+                tabBtnFood.classList.remove('text-gray-500');
+                tabBtnCalc.classList.remove('tab-active');
+                tabBtnCalc.classList.add('text-gray-500');
+            }
+        }
+
+        function calculateBMI() {
+            const heightInput = document.getElementById('height').value;
+            const weightInput = document.getElementById('weight').value;
+            const resultDisplay = document.getElementById('result-display');
+            const resultPlaceholder = document.getElementById('result-placeholder');
+            const bmiScore = document.getElementById('bmi-score');
+            const bmiStatus = document.getElementById('bmi-status');
+            const bmiAdvice = document.getElementById('bmi-advice');
+
+            if (!heightInput || !weightInput || heightInput <= 0 || weightInput <= 0) {
+                // 使用自定義內容替代 alert，提升桌面體驗
+                bmiAdvice.innerText = "⚠️ 請輸入正確的身高與體重數據！";
+                resultPlaceholder.classList.add('hidden');
+                resultDisplay.classList.remove('hidden');
+                bmiScore.innerText = "--";
+                bmiStatus.innerText = "輸入錯誤";
+                bmiStatus.className = "inline-block px-4 py-1 rounded-full text-white font-bold mb-4 bg-gray-400";
+                return;
+            }
+
+            const heightMeters = heightInput / 100;
+            const bmi = (weightInput / (heightMeters * heightMeters)).toFixed(1);
+
+            resultPlaceholder.classList.add('hidden');
+            resultDisplay.classList.remove('hidden');
+            bmiScore.innerText = bmi;
+
+            let status = "";
+            let colorClass = "";
+            let advice = "";
+
+            if (bmi < 18.5) {
+                status = "體重過輕";
+                colorClass = "bg-blue-400";
+                advice = "您的體重低於標準。建議增加熱量攝取，並搭配重量訓練來增加肌肉量。建議多補充優質蛋白質（如雞肉、蛋、豆腐）。";
+            } else if (bmi >= 18.5 && bmi < 24) {
+                status = "正常範圍";
+                colorClass = "bg-emerald-500";
+                advice = "恭喜！您的體重在理想範圍內。請繼續保持規律運動與均衡飲食，並確保每天攝取足夠的蔬菜與水分。";
+            } else if (bmi >= 24 && bmi < 27) {
+                status = "體重過重";
+                colorClass = "bg-orange-500";
+                advice = "您的體重稍微偏高。建議微調飲食結構，減少精緻澱粉與含糖飲料，並增加每週的有氧運動時間。";
+            } else {
+                status = "肥胖";
+                colorClass = "bg-red-500";
+                advice = "體重已達到肥胖標準。為了您的健康，建議諮詢營養師或醫師制訂減重計畫。從每餐增加蔬菜量、減少加工食品開始做起。";
+            }
+
+            bmiStatus.innerText = status;
+            bmiStatus.className = `inline-block px-4 py-1 rounded-full text-white font-bold mb-4 ${colorClass}`;
+            bmiAdvice.innerText = advice;
+        }
+    </script>
+</body>
+</html>
